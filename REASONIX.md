@@ -70,21 +70,18 @@ extraction, and that diff must be justified in the PR.
 
 ## Notes
 
-## Pre-push CI simulation
+## Local checks
 
-Run these **before every commit** to catch the fastest CI failures locally:
+- For Markdown-only changes, run `git diff --check` and verify affected links,
+  examples and any applicable documentation check.
+- For Go changes, format the changed Go files with `gofmt`. Run focused tests
+  and `go vet` for the affected packages. Include tool or boot tests when the
+  change reaches those packages. Use repository-wide vet for broad Go changes.
+- For Go or lint configuration changes, run `make lint`. `make lint-install`
+  installs the version pinned in `.golangci-version`.
 
-```bash
-gofmt -w .                          # catches gofmt (saves ~13s CI)
-go vet ./...                        # catches vet warnings (saves ~52s CI/lint)
-make lint                           # golangci-lint at CI's pin + repolint
-go test ./internal/tool/builtin/ ./internal/boot/  # catches tool/boot test breaks
-```
-
-`make lint` runs both gates CI runs, at the version in `.golangci-version`;
-`make lint-install` installs it. Do not skip it: a `modernize` finding never
-shows up in `go vet`, and the CI round trip that catches it instead costs ten
-minutes.
+CI runs the broad checks. If `make hooks` installed the local pre-push hook,
+it runs repository-wide vet and `repolint` once at push time.
 
 ## Import cycle rule
 
